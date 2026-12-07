@@ -1,0 +1,61 @@
+{
+  "endpoint": "invoice mean of I1 minus I2 follow-edit indicators over eligible paraphrases",
+  "groups": {
+    "collision": {
+      "enrolled": 10,
+      "eligible": 6,
+      "mean_delta": 1.0,
+      "positive": 6,
+      "zero": 0,
+      "negative": 0
+    },
+    "copy": {
+      "enrolled": 10,
+      "eligible": 8,
+      "mean_delta": -0.0625,
+      "positive": 0,
+      "zero": 7,
+      "negative": 1
+    }
+  },
+  "collision_minus_copy": 1.0625,
+  "exchangeability_sensitivity": {
+    "extreme": 1,
+    "allocations": 3003,
+    "two_sided_p": 0.000333000333000333
+  },
+  "fixed_region_sensitivity": {
+    "collision": {
+      "all_correct": {
+        "bases": 10,
+        "queries": 20,
+        "metadata_follow": 1,
+        "duplicate_follow": 0,
+        "metadata_minus_duplicate": 1
+      },
+      "without_citation": {
+        "bases": 4,
+        "queries": 8,
+        "metadata_follow": 1,
+        "duplicate_follow": 0,
+        "metadata_minus_duplicate": 1
+      }
+    },
+    "copy": {
+      "all_correct": {
+        "bases": 10,
+        "queries": 20,
+        "metadata_follow": 0.45,
+        "duplicate_follow": 0.5,
+        "metadata_minus_duplicate": -0.05
+      },
+      "without_citation": {
+        "bases": 2,
+        "queries": 4,
+        "metadata_follow": 0.5,
+        "duplicate_follow": 0.5,
+        "metadata_minus_duplicate": 0.0
+      }
+    }
+  }
+}
