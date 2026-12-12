@@ -1,0 +1,205 @@
+{
+  "c2": {
+    "bases": 5,
+    "cue_a_over_all": {
+      "F1": 0.125,
+      "F2": 0,
+      "F4": 0.9
+    },
+    "F2_minus_F1": {
+      "mean_difference": -0.125,
+      "positive": 0,
+      "negative": 2,
+      "ties": 3,
+      "two_sided_sign_p": 0.5
+    },
+    "F4_minus_F1": {
+      "mean_difference": 0.775,
+      "positive": 4,
+      "negative": 0,
+      "ties": 1,
+      "two_sided_sign_p": 0.125
+    }
+  },
+  "label_forms_c1_c4": {
+    "F1": {
+      "bases": 10,
+      "queries_per_form": 20,
+      "a_counts": {
+        "RO": 20,
+        "ND": 20,
+        "AB": 20,
+        "EN": 20
+      },
+      "decisive_counts": {
+        "RO": 20,
+        "ND": 20,
+        "AB": 20,
+        "EN": 20
+      },
+      "ND_minus_AB": {
+        "mean_difference": 0.0,
+        "positive": 0,
+        "negative": 0,
+        "ties": 10,
+        "two_sided_sign_p": 1.0
+      },
+      "ND_minus_EN": {
+        "mean_difference": 0.0,
+        "positive": 0,
+        "negative": 0,
+        "ties": 10,
+        "two_sided_sign_p": 1.0
+      }
+    },
+    "F2": {
+      "bases": 10,
+      "queries_per_form": 20,
+      "a_counts": {
+        "RO": 20,
+        "ND": 20,
+        "AB": 19,
+        "EN": 16
+      },
+      "decisive_counts": {
+        "RO": 20,
+        "ND": 20,
+        "AB": 20,
+        "EN": 16
+      },
+      "ND_minus_AB": {
+        "mean_difference": 0.05,
+        "positive": 1,
+        "negative": 0,
+        "ties": 9,
+        "two_sided_sign_p": 1.0
+      },
+      "ND_minus_EN": {
+        "mean_difference": 0.2,
+        "positive": 4,
+        "negative": 0,
+        "ties": 6,
+        "two_sided_sign_p": 0.125
+      }
+    },
+    "F4": {
+      "bases": 10,
+      "queries_per_form": 20,
+      "a_counts": {
+        "RO": 20,
+        "ND": 20,
+        "AB": 20,
+        "EN": 20
+      },
+      "decisive_counts": {
+        "RO": 20,
+        "ND": 20,
+        "AB": 20,
+        "EN": 20
+      },
+      "ND_minus_AB": {
+        "mean_difference": 0.0,
+        "positive": 0,
+        "negative": 0,
+        "ties": 10,
+        "two_sided_sign_p": 1.0
+      },
+      "ND_minus_EN": {
+        "mean_difference": 0.0,
+        "positive": 0,
+        "negative": 0,
+        "ties": 10,
+        "two_sided_sign_p": 1.0
+      }
+    }
+  },
+  "sroie_paired": {
+    "receipts": 13,
+    "retained": {
+      "mask_cited": 10,
+      "mask_all": 4,
+      "mask_random": 13
+    },
+    "cited_minus_all": {
+      "mean_difference": 0.46153846153846156,
+      "positive": 6,
+      "negative": 0,
+      "ties": 7,
+      "two_sided_sign_p": 0.03125
+    }
+  },
+  "wording": {
+    "qwen": {
+      "bases": 12,
+      "original_correct": 72,
+      "original_trials": 72,
+      "order_disagreements": 2,
+      "order_pairs": 216,
+      "duplicate_follow": {
+        "nominal": {
+          "nominal": 1.0,
+          "verbal": 1.0
+        },
+        "verbal": {
+          "nominal": 0.0,
+          "verbal": 1.0
+        },
+        "collision": {
+          "nominal": 0.0,
+          "verbal": 0.0
+        }
+      },
+      "matched_minus_unmatched_copy": {
+        "mean_difference": 0.5,
+        "positive": 12,
+        "negative": 0,
+        "ties": 0,
+        "two_sided_sign_p": 0.00048828125
+      },
+      "copy_controls_correct_bases": 12,
+      "matched_minus_unmatched_copy_controls_correct": {
+        "mean_difference": 0.5,
+        "positive": 12,
+        "negative": 0,
+        "ties": 0,
+        "two_sided_sign_p": 0.00048828125
+      }
+    },
+    "smollm2": {
+      "bases": 12,
+      "original_correct": 50,
+      "original_trials": 72,
+      "order_disagreements": 216,
+      "order_pairs": 216,
+      "duplicate_follow": {
+        "nominal": {
+          "nominal": 0.20833333333333334,
+          "verbal": 0.08333333333333333
+        },
+        "verbal": {
+          "nominal": 0.08333333333333333,
+          "verbal": 0.08333333333333333
+        },
+        "collision": {
+          "nominal": 0.16666666666666666,
+          "verbal": 0.08333333333333333
+        }
+      },
+      "matched_minus_unmatched_copy": {
+        "mean_difference": 0.0625,
+        "positive": 3,
+        "negative": 0,
+        "ties": 9,
+        "two_sided_sign_p": 0.25
+      },
+      "copy_controls_correct_bases": 7,
+      "matched_minus_unmatched_copy_controls_correct": {
+        "mean_difference": 0.10714285714285714,
+        "positive": 3,
+        "negative": 0,
+        "ties": 4,
+        "two_sided_sign_p": 0.25
+      }
+    }
+  }
+}
