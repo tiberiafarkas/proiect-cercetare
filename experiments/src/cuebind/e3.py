@@ -57,7 +57,7 @@ def contract_date(values: InvoiceValues) -> str:
 
 
 def build_html(template: str, seed: int, kind: DuplicateKind, variant: Variant, new_date: str,
-               form: LabelForm = LabelForm.RO) -> str:
+               form: LabelForm = LabelForm.RO, *, copy_label: str = "Factura a fost emisă la data de ") -> str:
     values = sample_values(seed)
     labels = labels_for(form)
     meta_text = new_date if variant is Variant.SUB_META else values.issue
@@ -84,7 +84,7 @@ def build_html(template: str, seed: int, kind: DuplicateKind, variant: Variant, 
                 f'{_span("contract_date", "unrelated", contract_text, False)}</p>')
     footer = ""
     if kind is DuplicateKind.COPY:
-        footer = (f'<p>Factura a fost emisă la data de {_span("issue_date", "dup", dup_text, mask_dup)}.</p>')
+        footer = (f'<p>{escape(copy_label)}{_span("issue_date", "dup", dup_text, mask_dup)}.</p>')
     return environment().get_template(f"{template}.html").render(
         v=values, L=labels, S=static_for(form), meta=meta, extras=contract + footer
     )
