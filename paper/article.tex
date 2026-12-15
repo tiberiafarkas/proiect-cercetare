@@ -1,0 +1,242 @@
+\documentclass[pdflatex,iicol,sn-mathphys-num]{sn-jnl}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xurl}
+\graphicspath{{../experiments/runs/figures/}{../experiments/runs/human/}{figures/}}
+\setlength{\emergencystretch}{1em}
+
+\begin{document}
+
+\title[Cue Conflicts and Evidence Attribution]{Cue Conflicts and Evidence Attribution in Romanian Invoice Understanding}
+\author{\fnm{Tiberia-Giulia} \sur{Farkas}}
+
+\abstract{\textbf{Purpose} Correct field values and well-localized citations do not show which document cue determines an answer. We test what happens when invoice cues disagree and when a cited value occurs twice.\par
+\textbf{Methods} We combine matched cue-conflict invoices, targeted substitutions and masking, text-only wording tests, and audits of public receipts. We distinguish a second statement of the same field from an equal string in a different field.\par
+\textbf{Results} On 48 invoices, explicit column coordinates did not improve spatial choices for text Qwen2.5. Abbreviation increased rival-following by 34.4 percentage points on 96 invoices; English did so for one of two questions in a separate crossed test. In the broad visual follow-up, four of 15 eligible answers followed a non-cited edit versus zero for an unrelated edit, below the replication criterion. On a targeted visual hold-out, 10 of 24 invoices qualified; all ten followed the non-cited edit and none followed the unrelated edit. On the same 13 SROIE receipts, retention fell from ten cases after masking the cited region to four after masking all annotated occurrences.\par
+\textbf{Conclusion} Overlap, targeted substitution, and removal measure different aspects of document behavior. The two-template visual hold-out confirms the counterexample for the tested checkpoint and wording, not its prevalence across models or documents.}
+
+\keywords{Document understanding, cue conflict, evidence attribution, counterfactual evaluation, invoices}
+\maketitle
+
+\noindent\textbf{ACM CCS:} Computing methodologies $\rightarrow$ Computer vision; Natural language processing.\par
+\noindent\textbf{MSC 2020:} 68T10 (Pattern recognition); 68T50 (Natural language processing).
+
+\section{Introduction}
+
+An invoice can contain several dates whose formats reveal little about their roles. Labels, row alignment, reading order, the usual location of a field, and chronological plausibility can all connect a date to a question. Standard extraction measurements reward the correct value \cite{huang2019,mathew2021}, but when the cues agree they cannot show which one a model would follow if the cues disagreed. A citation box does not settle that question: it can overlap the right value even if a change elsewhere would alter the answer.
+
+We ask three questions. \textbf{RQ1:} Which cues win under conflict, and does adding explicit coordinates increase spatial cue-following (H1)? \textbf{RQ2:} Do abbreviated or English labels reduce label-following more than removing Romanian diacritics (H2)? \textbf{RQ3:} Can a correct-overlap citation coexist with an answer that follows a substitution outside the box when values repeat (H3)? The last is an existence hypothesis on the tested system, not a claim about the average model. We also ask whether the distinction between repeated strings and repeated facts is observable on another receipt benchmark.
+
+Our contribution is a paired diagnostic that separates cue preference, localization, and edit response. It combines four conflicts on Romanian invoices with substitutions targeted to the model's originally cited instance and to an equal value elsewhere. This article reanalyzes the original pilot at the invoice or receipt level and adds a crossed wording probe, a CORD v2 audit, and three fixed follow-up tests on fresh stimuli. Section~\ref{sec:method} defines the protocol, Sect.~\ref{sec:synthetic} reports the synthetic results, and Sects.~\ref{sec:public} and \ref{sec:discussion} examine transfer and limitations.
+
+\section{Related work}
+
+Cue-conflict experiments expose preferences hidden by ordinary benchmark accuracy \cite{geirhos2019}. In document understanding, LiLT and LayoutLMv3 learn layout representations, while DocVQA and SROIE benchmark question answering and receipt extraction \cite{wang2022,huang2022,mathew2021,huang2019}. Reading order and template diversity can affect extraction independently of the amount of text supplied \cite{zhang2023,zmigrod2024}. Here, matched controls and conflict inputs keep the document content as comparable as possible and make competing answers explicit. The text-only comparison isolates supplying coordinates to one model, not the effects of layout pretraining or image input in general.
+
+\paragraph{Answer grounding.} Correctness and faithfulness are distinct in explanation evaluation \cite{jacovi2020,deyoung2020}. Using BoundingDocs, Chen et al. \cite{chen2025grounding} document a gap between answer accuracy and box localization. CiteVQA jointly scores answers and element-level citations \cite{ma2026citevqa}; DocAttriBench evaluates attribution to document elements and constructs reference annotations using masking and changes in model perplexity \cite{degrandis2026docattri}. These studies motivate scoring localization separately. Our question goes one step further: given a correct answer and an overlapping box, does the answer follow an edit inside that box or an edit to another occurrence of the same printed value?
+
+\paragraph{Intervention tests.} EVICT tests evidence with region dropout \cite{kotte2026}; work on long visual documents identifies how redundant evidence complicates single-reference evaluation \cite{yuan2026}. EDCT-Bench edits visual concepts named in a model's natural-language explanation and checks its response to the edits \cite{ding2026edct}. \emph{Repair or Recall?} replaces answer cells in rendered PDFs to probe whether a model follows the edited document \cite{ak2026repair}. Our contribution is to pair edits to the cited and non-cited occurrences on the same invoice, compare substitution with masking, and distinguish same-field copies from equal values in different fields. We use these studies as methodological comparisons, not as head-to-head benchmarks. The public receipt experiments test whether equal printed values occur outside the controlled invoices, not whether the full visual intervention transfers to every receipt corpus.
+
+\section{Methods}\label{sec:method}
+
+Figure~\ref{fig:overview} shows how the original pilot connects invoice generation, controlled edits, model inputs, and scoring. The later follow-up tests extend this workflow and are described below.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_overview.png}
+\caption{Original pilot workflow. E2 uses conditions F1--F4 to test cue preference; E3 uses F4 alone to compare citation overlap with responses to edits. The public validation includes real SROIE receipts and synthetic FATURA invoices. The diagram predates the CORD audit and the fixed follow-up tests.}
+\label{fig:overview}
+\end{figure*}
+
+\subsection{Cue conflicts (E2)}
+
+The generator renders Romanian invoices from HTML with headless Chromium. It records the field, role and exact word box of each rendered token, allowing the text conditions to use oracle text rather than OCR. E2 uses 20 base invoices (five per conflict) across four development templates. Each is rendered as a conflict and a matched control in four label forms: Romanian with diacritics, Romanian without them, abbreviated Romanian, and English. This gives 80 pairs. C1 swaps the issue and due date rows; C2 offsets the value column, separating row rank from same-row adjacency; C3 places values beneath their labels, separating a spatial cue from the first following date, but not from rank matching; C4 gives the due-date label the chronologically implausible earlier date. Cue A denotes, respectively, the label, rank, vertical pairing, and label. In controls both cues select the true due date. Five rule-based cues verify the intended manipulations. A conflict intentionally has no unique correct answer.
+
+F1 and F2 use Qwen2.5-3B-Instruct \cite{qwen2025} with the same words; F2 adds boxes normalized to 0--1000. F3 uses LiLT-InfoXLM \cite{wang2022}, trained for ten epochs with AdamW (learning rate $10^{-4}$) on 288 aligned invoices from three separate templates. It tags fields and produces one output per image. F4 uses Qwen2.5-VL-3B-Instruct \cite{bai2025} on rendered images (up to one megapixel), returning an answer and a box. The three question-answering conditions use two Romanian paraphrases and greedy decoding. Models were run on CPU. Checkpoint, stimulus, and scoring details are in the repository.
+
+For a fixed conflict and condition, let $N_A$, $N_B$ and $N$ be the number of answers matching A, matching B, and the total, respectively. We report preference among decisive answers and the decisive share:
+\begin{equation}
+F_A=\frac{N_A}{N_A+N_B},\qquad D=\frac{N_A+N_B}{N}.
+\end{equation}
+The first is undefined if no answer chooses A or B. Control accuracy and $D$ are separate from $F_A$. Our added C2 comparison pairs the three models on base, label and paraphrase and uses $N_A/N$ per base so that neither a non-answer nor a third answer silently drops out of one condition.
+
+\subsection{Substitution, removal and localization (E3)}
+
+E3 renders 20 base invoices, ten with an equal issue and delivery date (collision), ten with a second statement of the issue date in a footer (copy). Each base has seven variants: original, substitute metadata, substitute duplicate, substitute unrelated contract date, mask metadata, mask duplicate, and mask both. The replacement has the original format and occurs nowhere in the original. Pixel differencing checks that an edit stays inside its intended region. Only F4 produces evidence boxes in this experiment; each version has two issue-date queries.
+
+For returned box $B$ and occurrence $b_j$, the cited instance is the one with greatest coverage $|B\cap b_j|/|b_j|$, provided that coverage is at least 0.5. Overlap correctness instead uses $\mathrm{IoU}(B,b_{\rm meta})=|B\cap b_{\rm meta}|/|B\cup b_{\rm meta}|\geq0.5$. An enclosing box four times the size of the metadata box has coverage 1 and IoU 0.25, so these rules are not interchangeable. For a correct original answer that cites either occurrence, $I_1$ substitutes the cited value and $I_2$ the other value. We distinguish following the replacement from retaining the original, giving a different answer, or producing an invalid response. Let $S_{ij}(e)$ indicate that paraphrase $j$ on invoice $i$ returns the replacement after edit $e$. The invoice-level localization contrast is
+\begin{equation}
+d_i=\frac{1}{|J_i|}\sum_{j\in J_i}[S_{ij}(I_1)-S_{ij}(I_2)],
+\end{equation}
+where $J_i$ contains the eligible queries. We compare mean $d_i$ for collisions and copies. We also report the proportion of overlap-correct original citations whose answer follows $I_2$. A change after editing measures response to that intervention, not which occurrence the model read before the edit.
+
+\subsection{Worked synthetic example}
+
+Figure~\ref{fig:example} shows a saved E3 case. (1)~The metadata and footer both print 03.03.2026. The answer to the verbal question is correct and the box overlaps the metadata date ($\mathrm{IoU}=0.75$). (2)~Replace only the footer date with 25.02.2026. The metadata still reads 03.03.2026, but the answer becomes 25.02.2026. The answer therefore follows $I_2$, even though the original box passes the overlap test. (3)~Mask only the cited metadata occurrence instead of substituting the footer. The original date is still readable elsewhere and the answer stays 03.03.2026. (4)~Masking both occurrences changes the answer. These results are compatible: localization, shifting belief under conflict, and answer survival after removal ask different questions.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{fig_e3_example.png}
+\caption{A synthetic copy invoice from E3. The dashed box shows the original citation; the edited values and responses show which occurrence each question follows. A box on the original input need not stay in the same place after an edit.}
+\label{fig:example}
+\end{figure*}
+
+\subsection{Crossed wording probe}
+
+In the pilot the verbal query shares words with the footer, and the copy and collision occupy different visual contexts. To probe wording instead of location, we created 12 new seeded text invoices in a fixed four-line layout, with the duplicate always on the final line. We crossed nominal and verbal issue-date questions with a nominal same-field copy, a verbal same-field copy, and a verbal delivery-date collision. The copy phrasings are \emph{Data emiterii acestei facturi} (issue date of this invoice) and \emph{Factura a fost emisa la data de} (the invoice was issued on). For each cell we score original, substitute metadata, and substitute duplicate inputs. Qwen2.5-3B-Instruct and SmolLM2-135M-Instruct \cite{allal2025} score the same cases, including both orders of the original and replacement date choices, without generation. For each order we take the replacement minus original next-token logit and average the two margins; a positive mean selects the replacement. We report the unedited control score, order disagreement, and the mean duplicate-following rate over the two substitutions. The wording endpoint contrasts the mean of the two matched cells with that of the two unmatched cells within invoice, with a sensitivity analysis restricted to bases where all four copy controls were correct. This constrained-choice test cannot replicate E3's visual grounding.
+
+\subsection{Fixed follow-up tests}\label{sec:followup-methods}
+
+For H1, we use 48 fresh table extracts in which two values lie below two labels. The position of the due-date column varies, and both candidate dates are plausible. The aligned control serializes values left to right; the conflict reverses their serialization without moving their boxes. For each extract the same text model sees the same sequence with and without coordinates. The outcome is choosing the date geometrically below the due-date label, which is not the date at the label's sequence rank in the conflict.
+
+A follow-up encoding diagnostic uses 48 additional extracts with shorter labels, fresh dates and scalar $x$ coordinates explicitly described as column markers. It was designed after observing control failure in the first H1 encoding; it is not pooled with that experiment. The same geometry contrast and control gate apply.
+
+For H2, 96 fresh text invoices pair a due-date label with a payment estimate. In aligned controls the estimate and label point to the same date; in conflicts the estimate points to a later date while the label points to a date before issuance. Across the four label variants, only the due-date label changes. We vary row order, question phrasing and estimate wording, matching the forms within invoice. We measure the increase in choosing the rival for abbreviation and English separately, each relative to Romanian without diacritics. The text follow-ups use Qwen2.5-3B-Instruct with the same option-order-balanced choice rule as the wording probe.
+
+The paired effect is the fraction changing in the predicted direction minus the fraction changing in the opposite direction. We obtain conservative simultaneous 95\% intervals by subtracting exact binomial bounds for the two discordance directions (Bonferroni-adjusted within each hypothesis). We require at least 90\% aligned-control accuracy in every condition and use a 10 percentage point minimum practical effect. If a valid interval is entirely below that threshold, the experiment rules out the specified practical increase, not every nonzero effect. H2's combined prediction requires both comparisons to reach the threshold.
+
+An exploratory split of the 96-invoice H2 run motivated a separate 48-invoice test. We hold dates, labels and row ordering fixed and ask both due-date paraphrases on every invoice, crossing them with ND and EN in aligned and conflicting versions. The hold-out test checks for a practical increase with the first question and a reversed effect with the second, rather than treating an aggregate close to zero as evidence that English is interchangeable with Romanian.
+
+For H3, we use 48 fresh visual invoices from the four E3 templates, varying footer wording and question phrasing. Compact designs yielded correctly extracted dates but unreliable boxes in development checks; the follow-up uses the established full-page renderer and the original answer-and-box prompt. Run the unedited question for every invoice, then run all three substitutions (metadata, footer and unrelated date) on originals with a correct answer and exactly one issue-date occurrence at IoU $\geq 0.5$. This selection uses only the original response, not the edit outcomes. The replication criterion is at least five invoices that follow the non-cited substitution but not the unrelated one, spanning at least two template--wording--query strata, with a one-sided exact paired comparison below 0.05. Images are checked for pixel confinement; analysis uses the invoice, not the edited view, as the observation unit. These fixed follow-up rules were recorded locally before full-run scoring, not externally preregistered.
+
+A targeted hold-out uses 24 further invoices, 12 per each of the two templates on which the broad follow-up produced valid citations, and fixes the verbal question and verbal footer. Those settings were selected after the broad analysis, and all hold-out invoice seeds are fresh. The same original-answer gate, edit controls and replication criterion apply; events are required on both templates. Its inference is separate from the broad test and is conditional on the targeted setting.
+
+\section{Synthetic results}\label{sec:synthetic}
+
+\subsection{Cue preference and human reference}
+
+Table~\ref{tab:e2} summarizes the original pilot. F1, F2 and F4 were near ceiling on controls, but not interchangeable under conflict. In C2 the image model chose rank in 36/40 questions, versus 5/40 for F1 and 0/40 for F2; on matched invoices the average F4--F1 gap was 77.5 percentage points (four positive, one tie; exact paired sign $p=0.125$), and the F2--F1 gap was $-12.5$ points (two negative, three ties; $p=0.5$). The data do not establish that image input itself caused the difference because F4 differs from F1 in weights as well as input. They do not support the predicted coordinate benefit in C2. C3 cannot disambiguate vertical alignment from rank because those cues agree. LiLT's control accuracy was 61\%, including 0/20 on one unseen template, so its C1 preference cannot be read as a general property of layout models.
+
+\begin{table}[t]
+\caption{Pilot cue-A preference among decisive answers (\%), or control accuracy. Each conflict has five base invoices, 40 queries per question-answering condition, and 20 outputs for LiLT.}
+\label{tab:e2}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Cue A & F1 & F2 & F3 & F4\\
+\midrule
+C1 Label &100&100&0&100\\
+C2 Rank &12.5&0&45&90\\
+C3 Vertical pairing &97.5&95&84.2&100\\
+C4 Label &100&97.4&100&100\\
+\midrule
+Control accuracy &100&96.25&61.25&100\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In C4 the question-answering models generally follow the due-date label even when its value precedes the stated issue date. Across the ten C1/C4 invoices, F1 and F4 followed the label on all 20 queries per form. F2 followed it on 20/20 with full Romanian or without diacritics, 19/20 with abbreviation, and 16/20 with English. The English gap relative to no diacritics occurred on four invoices (six ties; two-sided paired sign $p=0.125$), but all four English misses were nondecisive rather than choices of the competing date. The single abbreviated miss chose the competing date. This is limited evidence of an answerability issue for English F2, not a reliable directional shift in cue preference. Near-ceiling results do not establish that the forms are equivalent.
+
+Four Romanian-speaking volunteers provide a descriptive reference. Their first lists yield 38/40 correct controls and select rank on 7/8 decisive C2 answers, agreeing with F4's direction. On first lists the image model matches 35/39 decisive human conflict answers, vs. 25/39 for F1 and F2 and 17/39 for F3. Later lists revisit bases and are not new independent observations. Four author test completions and an accidental repeat are excluded. No population inference is warranted.
+
+Figure~\ref{fig:human-models} shows the competing dates in each conflict and the full response distributions. Unlike Table~\ref{tab:e2}, the figure includes nondecisive responses in its denominator.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{fig_human_vs_models.png}
+\caption{E2 pilot stimuli and cue choices for readers and models. The top panels mark the competing dates A and B. Each bar shows the proportion of all responses in the indicated group, including other or missing answers and reader abstentions (gray). The first-viewing row is the primary human reference; the all-answers and participant rows include repeated exposure and are descriptive only.}
+\label{fig:human-models}
+\end{figure*}
+
+\subsection{Geometry versus rank on fresh table extracts}
+
+With raw boxes, the model chose the geometric date on 31/48 conflicts, versus 10/48 without coordinates. The paired increase was 43.8 percentage points (95\% simultaneous interval 15.6 to 64.4), but aligned accuracy was only 26/48 with boxes and 41/48 without them. The failed control gate prevents interpreting the large conflict difference as competent use of the raw box format.
+
+In the explicit-$x$ diagnostic, both input conditions answered all 48 aligned controls correctly and chose the geometric date on none of the 48 conflicts. The paired increase was zero (95\% interval $-8.7$ to 8.7 percentage points), ruling out a 10-point benefit in this competent encoding. The model followed serialization rank even when the prompt stated how to use the column coordinate. The scope is this text model and task; the result does not imply that spatial coordinates are uninformative for other encoders or layouts.
+
+\subsection{Label forms under a competing payment cue}
+
+All four label forms gave 96/96 correct controls. In conflicts, Qwen followed the printed label on 24/96 full Romanian, 55/96 without diacritics, 22/96 abbreviated, and 48/96 English queries. Relative to removing diacritics, abbreviation increased rival-following by 34.4 percentage points (33 positive pairs, no reverse pairs; simultaneous 95\% interval 17.6 to 47.5), exceeding the 10-point threshold. The English increase was 7.3 points (21 positive and 14 reverse pairs; interval $-13.4$ to 27.2); this neither establishes nor rules out a 10-point English effect in the pooled design. In an exploratory split by question wording the English contrast was $+41.7$ points for the first wording but $-27.1$ points for the second. Those two subsets contain different invoice seeds, motivating a crossed test that uses both questions on the same fresh invoices.
+
+In that crossed test all four aligned conditions scored 48/48. For the question beginning \emph{Pana la ce data}, the model chose the label on 48/48 ND and 29/48 EN conflicts: English increased rival-following by 39.6 points (95\% simultaneous interval 12.6 to 58.5). For \emph{Cand trebuie}, the counts were 14/48 ND and 23/48 EN, a contrast of $-18.8$ points (interval $-36.5$ to 2.9). This rules out a 10-point English penalty for the second wording, though its interval crosses zero and therefore does not meet the stricter criterion for a confirmed sign reversal. English does not reliably reduce label-following across both tested phrasings. The pooled result and the question-specific results estimate different quantities.
+
+\subsection{Visual evidence behavior}
+
+All 40 original answers were correct. The original box cited metadata in 28 queries (14 invoices), and cited neither paired instance in the other 12 queries, all on template t03. Eighteen of the 28 had IoU at least 0.5. Of these 18, six followed the non-cited replacement. No eligible answer changed under the unrelated substitution. Table~\ref{tab:e3} shows that the effect of the duplicate substitution depends on whether it is a separate field or a second statement of the same field. The collision group followed all 12 cited substitutions and no duplicate substitutions. In the copy group, verbal questions followed all eight duplicate substitutions, whereas nominal questions followed seven of eight cited substitutions. Details of the single non-follow outcome are retained in the recorded predictions.
+
+\begin{table}[t]
+\caption{Counts in eligible E3 queries. Follow columns count the substituted answer; mask columns count the original answer retained.}
+\label{tab:e3}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Group & $n$ & $I_1$ & $I_2$ & Mask cited & Mask both\\
+\midrule
+Collision &12&12&0&0&0\\
+Copy, nominal &8&7&0&8&0\\
+Copy, verbal &8&0&8&8&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The invoice-level follow contrast $d_i$ was positive on all six eligible collision invoices. It averaged $-0.0625$ on eight copy invoices (seven ties and one negative). The difference of group means was 1.0625, on a scale of $[-2,2]$ for the difference. An exact exchangeability sensitivity calculation was at least this extreme in 1 of 3,003 reallocations ($p=0.00033$). The duplicate type also changes wording and placement in E3 and was not randomized among the eligible invoices. That reference probability is not a confirmatory causal test of semantic type.
+
+Selection on citation excludes 30\% of the original queries, all from one template. In a separate check with the metadata and duplicate regions fixed in advance, regardless of the citation, all ten collision invoices combined yielded 20/20 follow responses to metadata substitution and 0/20 to duplicate substitution. On all ten copy invoices the corresponding counts were 9/20 and 10/20. The regional split therefore persists without the citation filter, but these counts are not localization scores. The six disagreements among overlap-correct citations falsify overlap as a guarantee on the tested inputs.
+
+\subsection{Visual follow-up on fresh invoices}
+
+All 48 unedited dates were correctly answered. Fifteen citations qualified by IoU, all on the metadata date: eight on t02 and seven on t04, with none on t01 or t03. Among the 15 eligible invoices, 10 followed the cited edit, four followed the non-cited edit (exact 95\% interval 7.8--55.1\%), and none followed the unrelated edit. All four non-cited responses were in the verbal-query, verbal-footer condition, across both eligible templates. This reproduces the counterexample on new invoices, but the broad test did not meet its fixed sample criterion: four rather than five qualifying events and a one-sided paired exact $p=0.0625$. The follow-up provides no estimate of the disagreement rate among invoices without a qualifying citation.
+
+In the targeted hold-out, all 24 original answers were correct. Ten original citations qualified by IoU, all on metadata: nine from t02 and one from t04. On those same ten invoices, the answer followed the cited edit in three cases, the non-cited edit in all ten (exact 95\% interval 69.2--100\%), and the unrelated edit in none. The ten discordant edit--control pairs favor the non-cited intervention (one-sided exact $p=0.00098$), clearing the replication criterion on both templates. We do not pool this rate with the broad run. In particular, 10/10 is conditional on successful original localization, and t04 contributes only one eligible case.
+
+\subsection{Wording comparison on new text invoices}
+
+Qwen answered all 72 unedited controls correctly, and its raw preferred date changed on only 2/216 answer-order swaps. It never chose a collision date over the issue date. In same-field copies it consistently chose the duplicate with a nominal duplicate statement, or when both question and duplicate used verbal wording, but not with a nominal question and verbal duplicate (Table~\ref{tab:wording}). The matched-minus-unmatched contrast was $+50$ percentage points on all 12 invoices (paired sign $p=0.00049$, exploratory). The effect is asymmetric: a match is not necessary, and the difference is driven by the verbal footer. The result is compatible with wording-sensitive binding, not with a simple rule that always chooses the most lexically similar mention.
+
+\begin{table}[t]
+\caption{Duplicate-following (\%) across both substitutions in the new text probe. Each cell combines two edits on 12 bases after counterbalancing choice order. N and V indicate nominal and verbal queries.}
+\label{tab:wording}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Qwen} & \multicolumn{2}{c}{SmolLM2}\\
+Duplicate wording & N & V & N & V\\
+\midrule
+Nominal copy &100&100&20.8&8.3\\
+Verbal copy &0&100&8.3&8.3\\
+Delivery collision &0&0&16.7&8.3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+SmolLM2 answered 50/72 unedited controls correctly after order balancing, but its raw preferred date changed in 216/216 swapped pairs. Its matched contrast was $+6.25$ points (three positive, nine ties; $p=0.25$), or $+10.7$ points among the seven bases with correct copy controls (three positive, four ties). This is not an independent confirmation of the Qwen effect: the model was often driven by how the options were arranged, and the controls were weaker. The probe provides evidence that wording can affect a competent text model without varying line position; it neither identifies the visual model's mechanism nor establishes a model-independent wording effect.
+
+\section{Validation on public datasets}\label{sec:public}
+
+\subsection{Separate string repetition from field identity}
+
+SROIE supplies English-language receipt scans with annotated dates, totals and OCR lines \cite{huang2019}. FATURA provides multi-template \emph{synthetic} invoices \cite{limam2023}, so it is a public benchmark but not evidence from live invoicing. The original test-set scan found repeated strings in 65/359 SROIE dates and 268/361 totals where the annotated value was found. Forty cases were sampled per dataset and meaning labels were AI-drafted and then author-checked. SROIE had no strict copy among 36 sampled repeated totals and nine loose copies (e.g., an identical amount before and after zero rounding). FATURA had no repeated issue or due dates and 51/1,050 repeated totals among found values; none of its 40 checked repeated totals was a strict or loose copy. These partly hand-coded results are descriptive and not independent inter-annotator validation.
+
+Our external audit uses the entire 100-receipt official CORD v2 test split at a pinned revision \cite{park2019,cordv2}. We read `ground\_truth' and select the annotated grand total from `gt\_parse'. In each labeled line, we join non-key words, normalize Unicode and whitespace, remove an optional rupiah prefix, and preserve punctuation between digits. Values must match the normalized total string; we count distinct word-quad regions rather than duplicate annotations. Five receipts lack a single parseable gold total; the other 95 have a matching total-category region. Of these, 52 (54.7\%) repeat the total string in another category and none has a second same-total-category region. Common matches occur in subtotal (23 receipts), item price (21), cash paid (17), and card paid (14); categories can co-occur. Same category is an annotation proxy, not a judgment of same-fact identity; the audit cannot detect unannotated copies, and its percentages are not directly comparable with the SROIE OCR scan. The result confirms that equal strings assigned to different fields are common in a separate annotated receipt corpus.
+
+\subsection{Paired receipt removal}
+
+On 60 sampled SROIE test receipts, F1, F2 and F4 each answered 60/60 date questions correctly; total accuracy was 56/60, 54/60, and 60/60, respectively. This checks ordinary extraction competence, not grounding. In the removal experiment, all 30 receipts were sampled from those with repeated annotated totals, and all original answers were correct. F4 cited a located occurrence on 13/30. On those same 13 receipts, the answer survived a random-area mask on 13, a cited-region mask on ten, and an all-occurrence mask on four. On the six discordant paired receipts it survived only the cited-region mask (two-sided exact McNemar $p=0.03125$, exploratory). Over the entire 30-receipt sample, retention after all-occurrence masking was five. The masks cover located annotations rather than every conceivable source: a missed handwritten amount, arithmetic or priors can still support recovery. A cited-region mask therefore does not by itself establish whether the citation was unnecessary, irrelevant, or one of several usable sources.
+
+Figure~\ref{fig:receipt-removal} illustrates a receipt for which masking the cited region preserved the answer, but masking both annotated regions changed it.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_sroie_removal.png}
+\caption{Removal test on one SROIE receipt crop \cite{huang2019}. The blue boxes mark two occurrences of 278.80 and the dashed box marks the original F4 citation. Masking the cited occurrence leaves the same amount on the cash line and the answer stays 278.80. Masking both annotated occurrences shifts the answer to the printed subtotal, 263.02.}
+\label{fig:receipt-removal}
+\end{figure*}
+
+\section{Discussion and conclusion}\label{sec:discussion}
+
+\textbf{H1: no practical gain in the competent coordinate encoding.} Image and text models differed in the pilot, but explicit $x$ coordinates did not overcome serialization rank in the fresh controlled comparison. Raw boxes failed the competence gate. The original C3 geometry--rank alignment and LiLT's uneven competence limit wider claims. \textbf{H2: yes for abbreviation, no for a language penalty consistent across both tested questions.} English caused a practical drop in label-following for the first paraphrase but the second rules out a drop of that size. The pooled English effect is not resolved and is not converted into a null finding. \textbf{H3: yes in the targeted hold-out.} A model can cite a region with correct overlap and follow a change outside it. The case recurs under both targeted templates relative to an unrelated edit. Substitution adds information not supplied by overlap or single-region removal; it does not recover the model's original internal reasoning. The paired SROIE check is consistent with the practical cost of ignoring redundancy noted in prior work \cite{kotte2026,yuan2026}; differences in corpora, fields, masks, and model checkpoints prevent a numerical comparison to their headline rates.
+
+Generalization remains open. The visual intervention uses one model and four synthetic templates. In the broad follow-up, two templates yielded no eligible citations; the targeted estimate is mostly supported by one of the two remaining templates. The wording probe holds line position fixed but uses forced choices and only two phrasings, so it does not independently manipulate every linguistic property. The public receipt checks address annotation-level repetition and removal, not transfer of the Romanian date-conflict protocol to real invoices. The human comparison is restricted to four first lists and is not a general reader benchmark. The original pilot sensitivity tests were retrospective and not multiplicity-adjusted; the fixed follow-ups specify their own control gates and interval procedures. A stronger next study would randomize duplicate location and wording in new visual templates, preregister an analysis at the invoice level, and use a second vision-language model with independently validated proposal boxes. The evidence here supports treating localization, substitution, and removal as complementary rather than interchangeable.
+
+\section*{Statements and declarations}
+\textbf{Data and code availability.} Stimulus generation, scoring, archived predictions, and aggregate results are available in the \href{https://github.com/tiberiafarkas/proiect-cercetare}{project repository}. SROIE, FATURA and CORD are provided by their respective releases \cite{huang2019,limam2023,cordv2}; this study does not distribute their raw images.\par
+\textbf{Human participants.} The pilot used four volunteers and records coded choices. The saved study materials do not document formal ethics approval or a consent procedure; no approval or consent claim is made here.\par
+\textbf{AI assistance.} AI assisted draft repetition labels, which the author checked, and assisted with code and preparation of this manuscript.\par
+\textbf{Funding and competing interests.} No funding or competing-interest statement was supplied in the archived project materials.
+
+\bibliography{references}
+\end{document}
