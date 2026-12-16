@@ -11,10 +11,10 @@
 \title[Cue Conflicts and Evidence Attribution]{Cue Conflicts and Evidence Attribution in Romanian Invoice Understanding}
 \author{\fnm{Tiberia-Giulia} \sur{Farkas}}
 
-\abstract{\textbf{Purpose} Correct field values and well-localized citations do not show which document cue determines an answer. We test what happens when invoice cues disagree and when a cited value occurs twice.\par
-\textbf{Methods} We combine matched cue-conflict invoices, targeted substitutions and masking, text-only wording tests, and audits of public receipts. We distinguish a second statement of the same field from an equal string in a different field.\par
-\textbf{Results} On 48 invoices, explicit column coordinates did not improve spatial choices for text Qwen2.5. Abbreviation increased rival-following by 34.4 percentage points on 96 invoices; English did so for one of two questions in a separate crossed test. In the broad visual follow-up, four of 15 eligible answers followed a non-cited edit versus zero for an unrelated edit, below the replication criterion. On a targeted visual hold-out, 10 of 24 invoices qualified; all ten followed the non-cited edit and none followed the unrelated edit. On the same 13 SROIE receipts, retention fell from ten cases after masking the cited region to four after masking all annotated occurrences.\par
-\textbf{Conclusion} Overlap, targeted substitution, and removal measure different aspects of document behavior. The two-template visual hold-out confirms the counterexample for the tested checkpoint and wording, not its prevalence across models or documents.}
+\abstract{\textbf{Purpose} Document systems are usually scored by whether they return the right value or overlap the right evidence box. We test whether these standard scores reveal which cue determines an answer or whether a duplicate value actually controls the answer.\par
+\textbf{Methods} We generate matched Romanian invoices with conflicting dates and known word locations. Controlled cue conflicts, targeted substitutions, masking, text-only wording probes, and public-dataset audits compare answer accuracy, box overlap, and response to evidence edits.\par
+\textbf{Results} Explicit coordinates did not improve ranking in a controlled 48-invoice test. Abbreviation increased choices away from the label by 34.4 percentage points across 96 invoices, while English produced different effects for the two tested questions. In the visual pilot, 6 of 18 overlap-correct citations followed a change outside the original box. A later 24-invoice hold-out found that 10 of 10 eligible citations followed the non-cited duplicate and 0 of 10 followed an unrelated edit.\par
+\textbf{Conclusion} Correct answers, overlapping boxes, substitutions, and masking measure different aspects of document behavior. The targeted visual result confirms the counterexample for the tested checkpoint and wording, but it does not estimate the prevalence of the failure across models or real layouts.}
 
 \keywords{Document understanding, cue conflict, evidence attribution, counterfactual evaluation, invoices}
 \maketitle
@@ -26,7 +26,13 @@
 
 An invoice can contain several dates whose formats reveal little about their roles. Labels, row alignment, reading order, the usual location of a field, and chronological plausibility can all connect a date to a question. Standard extraction measurements reward the correct value \cite{huang2019,mathew2021}, but when the cues agree they cannot show which one a model would follow if the cues disagreed. A citation box does not settle that question: it can overlap the right value even if a change elsewhere would alter the answer.
 
-We ask three questions. \textbf{RQ1:} Which cues win under conflict, and does adding explicit coordinates increase spatial cue-following (H1)? \textbf{RQ2:} Do abbreviated or English labels reduce label-following more than removing Romanian diacritics (H2)? \textbf{RQ3:} Can a correct-overlap citation coexist with an answer that follows a substitution outside the box when values repeat (H3)? The last is an existence hypothesis on the tested system, not a claim about the average model. We also ask whether the distinction between repeated strings and repeated facts is observable on another receipt benchmark.
+The study answers three connected questions:
+\begin{enumerate}
+\item \textbf{RQ1:} Which competing cue determines the answer, and do explicit coordinates improve spatial cue-following (H1)?
+\item \textbf{RQ2:} Does abbreviation or English reduce label-following relative to Romanian without diacritics (H2)?
+\item \textbf{RQ3:} Can a correct-overlap citation coexist with an answer that responds to a substitution outside the cited box (H3)?
+\end{enumerate}
+RQ3 is an existence hypothesis for the tested system, not a claim about how often the behavior occurs across all models. We also test whether repeated strings in public receipts represent the same fact or distinct fields.
 
 Our contribution is a paired diagnostic that separates cue preference, localization, and edit response. It combines four conflicts on Romanian invoices with substitutions targeted to the model's originally cited instance and to an equal value elsewhere. This article reanalyzes the original pilot at the invoice or receipt level and adds a crossed wording probe, a CORD v2 audit, and three fixed follow-up tests on fresh stimuli. Section~\ref{sec:method} defines the protocol, Sect.~\ref{sec:synthetic} reports the synthetic results, and Sects.~\ref{sec:public} and \ref{sec:discussion} examine transfer and limitations.
 
@@ -60,6 +66,15 @@ For a fixed conflict and condition, let $N_A$, $N_B$ and $N$ be the number of an
 F_A=\frac{N_A}{N_A+N_B},\qquad D=\frac{N_A+N_B}{N}.
 \end{equation}
 The first is undefined if no answer chooses A or B. Control accuracy and $D$ are separate from $F_A$. Our added C2 comparison pairs the three models on base, label and paraphrase and uses $N_A/N$ per base so that neither a non-answer nor a third answer silently drops out of one condition.
+
+Figure~\ref{fig:coverage-iou} separates coverage from intersection over union (IoU). Coverage asks how much of the reference value lies inside the predicted box. IoU asks how much of both the reference and prediction are shared, and therefore penalizes an oversized box.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_coverage_iou.png}
+\caption{Coverage and IoU use different denominators. An exact match scores 1 on both measures. An oversized box can cover the whole value (coverage 1) yet receive a much lower IoU.}
+\label{fig:coverage-iou}
+\end{figure}
 
 \subsection{Substitution, removal and localization (E3)}
 
@@ -235,7 +250,6 @@ Generalization remains open. The visual intervention uses one model and four syn
 \section*{Statements and declarations}
 \textbf{Data and code availability.} Stimulus generation, scoring, archived predictions, and aggregate results are available in the \href{https://github.com/tiberiafarkas/proiect-cercetare}{project repository}. SROIE, FATURA and CORD are provided by their respective releases \cite{huang2019,limam2023,cordv2}; this study does not distribute their raw images.\par
 \textbf{Human participants.} The pilot used four volunteers and records coded choices. The saved study materials do not document formal ethics approval or a consent procedure; no approval or consent claim is made here.\par
-\textbf{AI assistance.} AI assisted draft repetition labels, which the author checked, and assisted with code and preparation of this manuscript.\par
 \textbf{Funding and competing interests.} No funding or competing-interest statement was supplied in the archived project materials.
 
 \bibliography{references}

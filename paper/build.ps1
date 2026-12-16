@@ -8,6 +8,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $stage = Join-Path ([IO.Path]::GetTempPath()) "cuebind-paper-$([guid]::NewGuid())"
 $figures = @(
     (Join-Path $root 'experiments/runs/figures/fig_overview.png')
+    (Join-Path $root 'experiments/runs/figures/fig_coverage_iou.png')
     (Join-Path $root 'experiments/runs/figures/fig_e3_example.png')
     (Join-Path $root 'experiments/runs/human/fig_human_vs_models.png')
     (Join-Path $root 'experiments/runs/figures/fig_sroie_removal.png')
